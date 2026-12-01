@@ -1,0 +1,129 @@
+{
+  "schema": "iris-source-v1",
+  "source": "BRD-001",
+  "sha256": "bd8cfb5fdf8a3442728d8b752ade99bdef3dfec44a0e7e771fa35ced76f4e06b",
+  "sections": [
+    {
+      "id": "1",
+      "title": "Background",
+      "requirements": []
+    },
+    {
+      "id": "2",
+      "title": "Business objectives",
+      "requirements": []
+    },
+    {
+      "id": "3",
+      "title": "Scope",
+      "requirements": [
+        {
+          "id": "BRD-001-R001",
+          "kind": "constraint",
+          "text": "In scope: a web application used in desktop browsers, for one company, covering annual, sick and unpaid leave. Out of scope: sign-in (the application sits behind the company network gateway, which already identifies every user by email), leave balances and accruals, public holidays, payroll integration, email notifications, line-manager approval.",
+          "quote": "Out of scope: sign-in (the application sits behind the company network gateway, which already identifies every user by"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Users",
+      "requirements": []
+    },
+    {
+      "id": "5",
+      "title": "Business requirements",
+      "requirements": [
+        {
+          "id": "BRD-001-R002",
+          "kind": "functional",
+          "text": "An employee can submit a leave request with a leave type (annual, sick or unpaid), a start date, an end date and an optional reason of up to 200 characters.",
+          "quote": "An employee can submit a leave request with a leave type (annual, sick or unpaid), a start date, an end date and an"
+        },
+        {
+          "id": "BRD-001-R003",
+          "kind": "functional",
+          "text": "A request is refused if its end date is before its start date, or if it overlaps another of the employee's pending or approved requests.",
+          "quote": "A request is refused if its end date is before its start date, or if it overlaps another of the employee's pending"
+        },
+        {
+          "id": "BRD-001-R004",
+          "kind": "functional",
+          "text": "An employee can see all of their own requests, newest first, with their status: pending, approved, rejected or cancelled.",
+          "quote": "An employee can see all of their own requests, newest first, with their status: pending, approved, rejected or"
+        },
+        {
+          "id": "BRD-001-R005",
+          "kind": "functional",
+          "text": "An employee can cancel their own request while it is still pending.",
+          "quote": "An employee can cancel their own request while it is still pending."
+        },
+        {
+          "id": "BRD-001-R006",
+          "kind": "functional",
+          "text": "An HR officer can see all pending requests from all employees, oldest first.",
+          "quote": "An HR officer can see all pending requests from all employees, oldest first."
+        },
+        {
+          "id": "BRD-001-R007",
+          "kind": "functional",
+          "text": "An HR officer can approve or reject a pending request. A rejection must include a comment, which the employee can see.",
+          "quote": "An HR officer can approve or reject a pending request. A rejection must include a comment, which the employee can"
+        },
+        {
+          "id": "BRD-001-R008",
+          "kind": "functional",
+          "text": "Each decision records who made it and when.",
+          "quote": "Each decision records who made it and when."
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "Non-functional requirements",
+      "requirements": [
+        {
+          "id": "BRD-001-R009",
+          "kind": "non-functional",
+          "text": "Pages load in under 2 seconds with up to 5,000 requests.",
+          "quote": "Pages load in under 2 seconds with up to 5,000 requests."
+        },
+        {
+          "id": "BRD-001-R010",
+          "kind": "non-functional",
+          "text": "Only HR officers can see other employees' requests or make decisions.",
+          "quote": "Only HR officers can see other employees' requests or make decisions."
+        },
+        {
+          "id": "BRD-001-R011",
+          "kind": "non-functional",
+          "text": "Decided requests cannot be edited or deleted.",
+          "quote": "Decided requests cannot be edited or deleted."
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Success measures",
+      "requirements": []
+    },
+    {
+      "id": "8",
+      "title": "Assumptions",
+      "requirements": [
+        {
+          "id": "BRD-001-R012",
+          "kind": "assumption",
+          "text": "The network gateway provides each user's email and display name.",
+          "quote": "The network gateway provides each user's email and display name."
+        },
+        {
+          "id": "BRD-001-R013",
+          "kind": "assumption",
+          "text": "The list of HR officers' email addresses is known in advance and changes rarely.",
+          "quote": "The list of HR officers' email addresses is known in advance and changes rarely."
+        }
+      ]
+    }
+  ]
+}

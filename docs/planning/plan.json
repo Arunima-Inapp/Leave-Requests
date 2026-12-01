@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "plan_version": 1,
+  "based_on_version": null,
+  "mode": "new",
+  "created_at": "2026-12-01T19:37:03Z",
+  "sources": [
+    {
+      "id": "BRD-001",
+      "type": "BRD",
+      "title": "LeaveFlow Business Requirements Document",
+      "version": "1.0",
+      "sha256": "bd8cfb5fdf8a3442728d8b752ade99bdef3dfec44a0e7e771fa35ced76f4e06b",
+      "path": "docs/sources/BRD-001-leaveflow-business-requirements-document"
+    },
+    {
+      "id": "TDD-001",
+      "type": "TDD",
+      "title": "LeaveFlow Technical Design Document",
+      "version": "1.0",
+      "sha256": "d61e71905636c990c74fc4e23a5f72db19d595bc0dc719ba611c4aae0eb6bf83",
+      "path": "docs/sources/TDD-001-leaveflow-technical-design-document"
+    }
+  ],
+  "requirements": [
+    {
+      "source": "BRD-001",
+      "section": "3"
+    },
+    {
+      "source": "BRD-001",
+      "section": "5"
+    },
+    {
+      "source": "BRD-001",
+      "section": "6"
+    },
+    {
+      "source": "BRD-001",
+      "section": "8"
+    },
+    {
+      "source": "TDD-001",
+      "section": "2"
+    },
+    {
+      "source": "TDD-001",
+      "section": "3"
+    },
+    {
+      "source": "TDD-001",
+      "section": "4"
+    },
+    {
+      "source": "TDD-001",
+      "section": "5"
+    },
+    {
+      "source": "TDD-001",
+      "section": "6"
+    },
+    {
+      "source": "TDD-001",
+      "section": "7"
+    },
+    {
+      "source": "TDD-001",
+      "section": "8"
+    }
+  ],
+  "features": [
+    {
+      "id": "F-001",
+      "kind": "setup",
+      "title": "LeaveFlow service, database and environments",
+      "summary": "The LeaveFlow API service runs: a Node.js 22 + Hono + TypeScript process serving the static pages and a SQLite leave_request table created at start-up, with gateway identity (X-User-Email / X-User-Name, 401 no_user), the HR role from HR_EMAILS, environment configuration and development and production environments.",
+      "wave": 1,
+      "priority": "must",
+      "depends_on": [],
+      "provides": [
+        "running API service (Node.js 22, Hono, TypeScript) serving static pages",
+        "SQLite leave_request table with schema, check (end_date >= start_date) and both indexes, created at start-up",
+        "identity middleware: X-User-Email / X-User-Name from the gateway, 401 no_user when the email is missing, HR-officer flag from HR_EMAILS",
+        "configuration by DATABASE_FILE, HR_EMAILS and PORT; development (npm run dev with hand-set identity headers) and production environments, one process one container"
+      ],
+      "requirements": [
+        {
+          "source": "BRD-001",
+          "section": "3"
+        },
+        {
+          "source": "BRD-001",
+          "section": "6"
+        },
+        {
+          "source": "BRD-001",
+          "section": "8"
+        },
+        {
+          "source": "TDD-001",
+          "section": "2"
+        },
+        {
+          "source": "TDD-001",
+          "section": "3"
+        },
+        {
+          "source": "TDD-001",
+          "section": "4"
+        },
+        {
+          "source": "TDD-001",
+          "section": "8"
+        }
+      ],
+      "frd": "docs/planning/features/F-001-service-database-environments/frd.md",
+      "added_in": 1,
+      "estimate": {
+        "method": "iris-hours-v1",
+        "size": "M",
+        "risk": "Standard",
+        "ui": false,
+        "reuse": false,
+        "signals": [
+          "12 requirements",
+          "1 entity (leave_request table)",
+          "2 assumptions that would change the FRD if wrong (gateway identity, HR_EMAILS list)",
+          "1 integrity NFR with its own test (decided requests immutable)"
+        ],
+        "adjustments": [],
+        "hours": {
+          "o": 7.5,
+          "m": 10,
+          "p": 20,
+          "e": 11.25
+        },
+        "days": 1
+      },
+      "frd_sha256": "442c5dd23d93e3ef831f01d3d60b65dabc91a1037a62ce96e6f7c11c3f0384e7"
+    },
+    {
+      "id": "F-002",
+      "title": "Employee: request, view and cancel leave",
+      "summary": "An employee opens the My leave page, submits a leave request (annual, sick or unpaid, start and end date, optional reason up to 200 characters), sees all of their own requests newest first with status and decision comment, and can cancel a request while it is pending. Invalid dates, reason length and overlaps with the employee's pending or approved requests are refused.",
+      "wave": 2,
+      "priority": "must",
+      "depends_on": [
+        "F-001"
+      ],
+      "provides": [
+        "employee leave endpoints: GET /api/me, GET /api/requests/mine, POST /api/requests, POST /api/requests/{id}/cancel",
+        "the /api JSON error convention { code, message } used by every later endpoint",
+        "the My leave page at /"
+      ],
+      "requirements": [
+        {
+          "source": "BRD-001",
+          "section": "5"
+        },
+        {
+          "source": "BRD-001",
+          "section": "6"
+        },
+        {
+          "source": "TDD-001",
+          "section": "5"
+        },
+        {
+          "source": "TDD-001",
+          "section": "6"
+        }
+      ],
+      "frd": "docs/planning/features/F-002-employee-leave-requests/frd.md",
+      "added_in": 1,
+      "estimate": {
+        "method": "iris-hours-v1",
+        "size": "L",
+        "risk": "Standard",
+        "ui": true,
+        "reuse": false,
+        "signals": [
+          "11 requirements",
+          "4 API endpoints or contracts",
+          "1 screen",
+          "1 performance NFR with its own test (pages under 2s at 5,000 requests)",
+          "depends on F-001"
+        ],
+        "adjustments": [],
+        "hours": {
+          "o": 15.75,
+          "m": 21,
+          "p": 42,
+          "e": 23.63
+        },
+        "days": 1
+      },
+      "frd_sha256": "0411ec1e36b760c408392e8fce6b8be50f641f40b224ffa7f3d2ad97cd08b0c7"
+    },
+    {
+      "id": "F-003",
+      "title": "HR: review, approve and reject pending requests",
+      "summary": "An HR officer opens the HR page, sees every pending request from all employees oldest first, and approves it or rejects it with a comment the employee can see. Each decision records who made it and when. Only HR officers can reach this queue or make decisions.",
+      "wave": 2,
+      "priority": "must",
+      "depends_on": [
+        "F-001"
+      ],
+      "provides": [
+        "HR decision endpoints: GET /api/requests/pending, POST /api/requests/{id}/approve, POST /api/requests/{id}/reject",
+        "the HR page at /hr"
+      ],
+      "requirements": [
+        {
+          "source": "BRD-001",
+          "section": "5"
+        },
+        {
+          "source": "BRD-001",
+          "section": "6"
+        },
+        {
+          "source": "TDD-001",
+          "section": "5"
+        },
+        {
+          "source": "TDD-001",
+          "section": "6"
+        }
+      ],
+      "frd": "docs/planning/features/F-003-hr-review-decisions/frd.md",
+      "added_in": 1,
+      "estimate": {
+        "method": "iris-hours-v1",
+        "size": "M",
+        "risk": "Standard",
+        "ui": true,
+        "reuse": false,
+        "signals": [
+          "7 requirements",
+          "3 API endpoints or contracts",
+          "1 screen",
+          "1 authorization NFR with its own test (only HR see others' requests or decide)",
+          "depends on F-001"
+        ],
+        "adjustments": [],
+        "hours": {
+          "o": 8.25,
+          "m": 11,
+          "p": 22,
+          "e": 12.38
+        },
+        "days": 1
+      },
+      "frd_sha256": "839fec8c382a1f3de76e0ff584cbf3ca3710f1dbc49aacd2ca3c7e7c16456d79"
+    },
+    {
+      "id": "F-004",
+      "title": "API test suite (in-memory SQLite)",
+      "summary": "The API test suite the TDD specifies runs against an in-memory SQLite database, covering create, invalid dates, overlap, cancel, cancel refused once decided, approve, reject without comment refused, HR endpoints refused for employees and the missing identity header. No end-to-end tests.",
+      "wave": 3,
+      "priority": "must",
+      "depends_on": [
+        "F-002",
+        "F-003"
+      ],
+      "provides": [
+        "API test suite over the full TDD-001 §7 test list"
+      ],
+      "requirements": [
+        {
+          "source": "TDD-001",
+          "section": "7"
+        }
+      ],
+      "frd": "docs/planning/features/F-004-api-test-suite/frd.md",
+      "added_in": 1,
+      "estimate": {
+        "method": "iris-hours-v1",
+        "size": "XS",
+        "risk": "Low",
+        "ui": false,
+        "reuse": false,
+        "signals": [
+          "2 requirements",
+          "depends on F-002 and F-003"
+        ],
+        "adjustments": [],
+        "hours": {
+          "o": 1.69,
+          "m": 2.25,
+          "p": 3.38,
+          "e": 2.35
+        },
+        "days": 1
+      },
+      "frd_sha256": "7f483e525c5fbc0cca920f8ab63549d3843c0d37a174ec7a785cb80fffdffb53"
+    }
+  ],
+  "existing": []
+}
