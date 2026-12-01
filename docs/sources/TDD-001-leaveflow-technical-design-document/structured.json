@@ -1,0 +1,174 @@
+{
+  "schema": "iris-source-v1",
+  "source": "TDD-001",
+  "sha256": "d61e71905636c990c74fc4e23a5f72db19d595bc0dc719ba611c4aae0eb6bf83",
+  "sections": [
+    {
+      "id": "1",
+      "title": "Purpose",
+      "requirements": []
+    },
+    {
+      "id": "2",
+      "title": "Architecture",
+      "requirements": [
+        {
+          "id": "TDD-001-R001",
+          "kind": "setup",
+          "text": "The application is a browser client (plain HTML + JS) talking HTTP to an API service (Node.js 22, Hono, TypeScript) which serves the static pages and stores data in a SQLite file (better-sqlite3).",
+          "quote": "Node.js 22, Hono"
+        },
+        {
+          "id": "TDD-001-R002",
+          "kind": "setup",
+          "text": "One process, one container. No background jobs and no build step for the pages.",
+          "quote": "One process, one container. No background jobs and no build step for the pages."
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Identity",
+      "requirements": [
+        {
+          "id": "TDD-001-R003",
+          "kind": "setup",
+          "text": "The gateway sets X-User-Email and X-User-Name on every request. The API returns 401 no_user when the email is missing.",
+          "quote": "The gateway sets `X-User-Email` and `X-User-Name` on every request. The API returns `401 no_user` when the email is"
+        },
+        {
+          "id": "TDD-001-R004",
+          "kind": "setup",
+          "text": "A user is an HR officer when their email is in the comma-separated HR_EMAILS environment variable.",
+          "quote": "A user is an HR officer when their email is in the comma-separated `HR_EMAILS` environment variable."
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Data model",
+      "requirements": [
+        {
+          "id": "TDD-001-R005",
+          "kind": "setup",
+          "text": "A single leave_request table (id, employee_email, employee_name, type, start_date, end_date, reason, status, created_at, decided_by, decided_at, decision_comment) with check (end_date >= start_date), index (employee_email, created_at desc) and index (status, created_at); created at start-up if it does not exist, no migration tool.",
+          "quote": "The table is created at start-up if it does not exist. No migration tool. Status changes are a single conditional"
+        },
+        {
+          "id": "TDD-001-R006",
+          "kind": "setup",
+          "text": "Status changes are a single conditional UPDATE ... WHERE status = 'pending', so a decided request cannot change again.",
+          "quote": "`UPDATE ... WHERE status = 'pending'`, so a decided request cannot change again."
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "API",
+      "requirements": [
+        {
+          "id": "TDD-001-R007",
+          "kind": "functional",
+          "text": "GET /me (any): the user's email, name and whether they are an HR officer.",
+          "quote": "The user's email, name and whether they are an HR officer."
+        },
+        {
+          "id": "TDD-001-R008",
+          "kind": "functional",
+          "text": "GET /requests/mine (any): the user's own requests, newest first.",
+          "quote": "The user's own requests, newest first."
+        },
+        {
+          "id": "TDD-001-R009",
+          "kind": "functional",
+          "text": "POST /requests { type, startDate, endDate, reason? } (any): creates a pending request; 422 invalid_request for a bad type, dates or reason length; 409 overlap if it overlaps the user's pending or approved requests.",
+          "quote": "Creates a pending request. `422 invalid_request` for a bad type, dates or reason length; `409 overlap` if it overlaps the user's pending or approved requests."
+        },
+        {
+          "id": "TDD-001-R010",
+          "kind": "functional",
+          "text": "POST /requests/{id}/cancel (owner): cancels a pending request; 409 not_pending otherwise; 404 if it is not the user's.",
+          "quote": "Cancels a pending request. `409 not_pending` otherwise; `404` if it is not the user's."
+        },
+        {
+          "id": "TDD-001-R011",
+          "kind": "functional",
+          "text": "GET /requests/pending (HR): all pending requests, oldest first; 403 forbidden for others.",
+          "quote": "All pending requests, oldest first. `403 forbidden` for others."
+        },
+        {
+          "id": "TDD-001-R012",
+          "kind": "functional",
+          "text": "POST /requests/{id}/approve (HR): approves a pending request; 409 not_pending otherwise.",
+          "quote": "Approves a pending request. `409 not_pending` otherwise."
+        },
+        {
+          "id": "TDD-001-R013",
+          "kind": "functional",
+          "text": "POST /requests/{id}/reject { comment } (HR): rejects a pending request; 422 comment_required if the comment is empty.",
+          "quote": "Rejects a pending request. `422 comment_required` if the comment is empty."
+        },
+        {
+          "id": "TDD-001-R014",
+          "kind": "constraint",
+          "text": "All endpoints are under /api, JSON in and out. Errors use { \"code\": string, \"message\": string }.",
+          "quote": "All endpoints are under `/api`, JSON in and out. Errors use `{ \"code\": string, \"message\": string }`."
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "Web pages",
+      "requirements": [
+        {
+          "id": "TDD-001-R015",
+          "kind": "functional",
+          "text": "My leave page at /: a form (type, start date, end date, reason) above a table of the user's requests with status, decision comment and a Cancel button on pending rows. HR officers also see a link to the HR page.",
+          "quote": "A form (type, start date, end date, reason) above a table of the user's requests with status, decision comment and a Cancel button on pending rows. HR officers also see a link to the HR page."
+        },
+        {
+          "id": "TDD-001-R016",
+          "kind": "functional",
+          "text": "Pending requests page at /hr: a table of pending requests with employee, type, dates and reason, and Approve and Reject buttons. Reject asks for a comment. Non-HR users are redirected to /.",
+          "quote": "A table of pending requests with employee, type, dates and reason, and Approve and Reject buttons. Reject asks for a comment. Non-HR users are redirected to `/`."
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Testing",
+      "requirements": [
+        {
+          "id": "TDD-001-R017",
+          "kind": "constraint",
+          "text": "API tests with an in-memory SQLite database covering: create, invalid dates, overlap, cancel, cancel refused once decided, approve, reject without comment refused, HR endpoints refused for employees, missing header.",
+          "quote": "API tests with an in-memory SQLite database: create, invalid dates, overlap, cancel, cancel refused once decided,"
+        },
+        {
+          "id": "TDD-001-R018",
+          "kind": "constraint",
+          "text": "No end-to-end tests.",
+          "quote": "No end-to-end tests."
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "title": "Deployment",
+      "requirements": [
+        {
+          "id": "TDD-001-R019",
+          "kind": "setup",
+          "text": "Configuration by environment variables: DATABASE_FILE, HR_EMAILS, PORT.",
+          "quote": "Configuration by environment variables: `DATABASE_FILE`, `HR_EMAILS`, `PORT`."
+        },
+        {
+          "id": "TDD-001-R020",
+          "kind": "setup",
+          "text": "Environments: development (npm run dev, setting the identity headers by hand) and production.",
+          "quote": "Environments: development (`npm run dev`, setting the identity headers by hand) and production."
+        }
+      ]
+    }
+  ]
+}
