@@ -41,8 +41,8 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  // Identity middleware and the /api routes register inside createApp (CAP-3).
-  // CAP-4 slot: mount the static page routes / and /hr.
+  // Identity middleware, the /api routes and the static page routes all
+  // register inside createApp (CAP-3/CAP-4).
 
   const app = createApp();
 
