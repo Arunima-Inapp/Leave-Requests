@@ -1,0 +1,24 @@
+# Never let secrets, the dev database, git/test artifacts or local tooling
+# enter a build context or an image.
+node_modules
+data
+dist
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.iris
+.opencode
+.ralph
+.verify-scratch
+tests
+scripts
+docs
+openspec
+Dockerfile
+compose.yaml
+.dockerignore
