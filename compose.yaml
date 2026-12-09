@@ -1,0 +1,54 @@
+# LeaveFlow deployment artifacts (CAP-5) — implements ADR-003:
+# a single service on Docker Compose, recreate rollout, manual deployment.
+#
+# Configuration comes from the server-side `.env` file next to this file
+# (copy `.env.example` and fill in the three values). The real `.env` is
+# sensitive configuration (SEC-006): never committed, never logged, and
+# given `chmod 600 .env` permissions on the server.
+#
+# ADR-001 single-ingress rule: in production the port below is bound to the
+# server's internal interface (loopback / the gateway-facing network) ONLY —
+# the gateway is the sole ingress, and the service must never be directly
+# reachable from user networks. The 127.0.0.1 binding satisfies that for the
+# runbook's local verification (`curl -f http://localhost:8080/healthz`);
+# the network team adjusts it to the gateway-facing network if the gateway
+# cannot otherwise reach the service.
+
+services:
+  leaveflow:
+    # Build in place (runbook first-deployment step 3a: `docker compose build`).
+    # To pull from a registry instead (runbook step 3b), set
+    # `IMAGE=<registry>/leaveflow:<tag>` in `.env` and skip the build —
+    # no compose or code edit needed.
+    image: ${IMAGE:-leaveflow:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # ADR-003 resilience primitive: automatic recovery on exit (NFR-AVAIL-001).
+    restart: unless-stopped
+    environment:
+      # The three variables the service reads (FR-010), interpolated from `.env`.
+      # Defaults are the runbook's examples, never secret material.
+      DATABASE_FILE: ${DATABASE_FILE:-/data/leaveflow.db}
+      HR_EMAILS: ${HR_EMAILS:-}
+      PORT: ${PORT:-8080}
+    # ADR-003 resilience primitive: healthcheck against the unauthenticated
+    # /healthz endpoint — the only unauthenticated route, because a healthcheck
+    # cannot supply identity headers (ADR-001).
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:' + (process.env.PORT || '8080') + '/healthz').then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      # SQLite file on a bind-mounted host directory (ADR-003). The container
+      # path is /data, matching the runbook's DATABASE_FILE=/data/leaveflow.db
+      # example so its `sqlite3 /data/leaveflow.db ".schema leave_request"`
+      # verification works verbatim. Point DATA_DIR in `.env` at the
+      # OS-encrypted data directory (runbook first-deployment step 2).
+      - ${DATA_DIR:-./data}:/data
+    ports:
+      # Local QA binding only — see the ADR-001 comment above. Same host and
+      # container port so the runbook's curl commands work as written.
+      - "127.0.0.1:${PORT:-8080}:${PORT:-8080}"
