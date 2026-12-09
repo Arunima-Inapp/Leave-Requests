@@ -3,6 +3,7 @@ import { logRequest } from "./logger.js";
 import { getConfig, type AppConfig } from "./config.js";
 import { identityMiddleware, type AppEnv } from "./identity.js";
 import { registerApiRoutes } from "./routes.js";
+import { registerStaticRoutes } from "./static.js";
 
 /**
  * The Hono application instance. Identity middleware (CAP-3) and the `/api`
@@ -39,6 +40,12 @@ export function createApp(config: AppConfig = getConfig()): Hono<AppEnv> {
 
   // API routes: `GET /api/me` plus the unknown-API 404 catch-all (CAP-3).
   registerApiRoutes(app);
+
+  // Static page routes (CAP-4): `/` and `/hr`, registered after the API
+  // routes so the `/api/*` catch-all still wins for API paths, and behind the
+  // identity middleware mounted above — the pages share the API's
+  // no-anonymous-access posture.
+  registerStaticRoutes(app);
 
   return app;
 }
