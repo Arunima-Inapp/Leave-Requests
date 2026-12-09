@@ -11,7 +11,11 @@ import type { AppConfig } from "./config.js";
 
 export type LogFields = Record<string, unknown>;
 
-function emit(level: "info" | "error", event: string, fields: LogFields): string {
+function emit(
+  level: "info" | "warn" | "error",
+  event: string,
+  fields: LogFields,
+): string {
   const line = JSON.stringify({ ts: new Date().toISOString(), level, event, ...fields });
   console.log(line);
   return line;
@@ -23,6 +27,11 @@ export function logEvent(event: string, fields: LogFields = {}): string {
 
 export function logError(event: string, fields: LogFields = {}): string {
   return emit("error", event, fields);
+}
+
+/** Warning-level event (e.g. an anomalous gateway header — always PII-free). */
+export function logWarn(event: string, fields: LogFields = {}): string {
+  return emit("warn", event, fields);
 }
 
 /** The effective configuration as safe-to-log fields. Never includes the raw HR list. */

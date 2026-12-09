@@ -41,7 +41,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  // CAP-3 slot: register the identity middleware on every route except /healthz.
+  // Identity middleware and the /api routes register inside createApp (CAP-3).
   // CAP-4 slot: mount the static page routes / and /hr.
 
   const app = createApp();
