@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server";
 import type { AppConfig } from "./config.js";
 import { createApp } from "./app.js";
 import { logEvent, logError, redactedConfig } from "./logger.js";
+import { ensureSchema, openDatabase } from "./db.js";
 
 /**
  * Entry point of the single LeaveFlow process (FR-001, FR-012).
@@ -25,7 +26,21 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  // CAP-2 slot: open the SQLite database (pragmas) and create the schema here.
+  // CAP-2: open the SQLite database (pragmas) and create the schema here.
+  // A failure to open the file or create the schema is a hard start-up
+  // failure: one structured JSON error, then a non-zero exit.
+  let db: import("better-sqlite3").Database;
+  try {
+    db = openDatabase(config);
+    ensureSchema(db);
+  } catch (err) {
+    logError("startup_failed", {
+      reason: "database",
+      error: err instanceof Error ? err.message : String(err),
+    });
+    process.exit(1);
+  }
+
   // CAP-3 slot: register the identity middleware on every route except /healthz.
   // CAP-4 slot: mount the static page routes / and /hr.
 

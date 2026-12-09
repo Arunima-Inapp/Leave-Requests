@@ -1,7 +1,7 @@
 # ADR-003. Deployment topology: Docker Compose on a single server, recreate rollout, manual deployment
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 

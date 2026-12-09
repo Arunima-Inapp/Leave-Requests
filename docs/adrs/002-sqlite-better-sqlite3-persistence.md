@@ -1,7 +1,7 @@
 # ADR-002. SQLite (better-sqlite3) as the persistence layer, table created at start-up, no migration tool
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 
