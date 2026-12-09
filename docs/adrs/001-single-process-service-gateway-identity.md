@@ -1,7 +1,7 @@
 # ADR-001. Single-process Hono service behind the network gateway, with gateway-injected identity
 
 ## Status
-Proposed
+Accepted
 
 ## Context
 
